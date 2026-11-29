@@ -1,43 +1,42 @@
 class Solution {
-    private int[] parent, rank;
-    public boolean[] friendRequests(int n, int[][] restrictions, int[][] requests) {
-        parent = new int[n];
-        rank = new int[n];
-        for (int i = 0; i < n; i++) {
-            parent[i] = i;
+    private int[] parent;
+
+    private int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
         }
+        return x;
+    }
+
+    public boolean[] friendRequests(int n, int[][] restrictions, int[][] requests){
+        parent = new int[n];
+        for (int i = 0; i < n; i++) parent[i] = i;
+
         boolean[] result = new boolean[requests.length];
-        for (int j = 0; j < requests.length; j++) {
-            int u = requests[j][0], v = requests[j][1];
-            int ru = find(u), rv = find(v);
-            if (ru == rv) {
-                result[j] = true;
+
+        for (int i = 0; i < requests.length; i++) {
+            int pu = find(requests[i][0]);
+            int pv = find(requests[i][1]);
+
+            if (pu == pv) {
+                result[i] = true;
                 continue;
             }
-            boolean allowed = true;
+            boolean ok = true;
             for (int[] r : restrictions) {
-                int rx = find(r[0]), ry = find(r[1]);
-                if ((ru == rx && rv == ry) || (ru == ry && rv == rx)) {
-                    allowed = false;
+                int px = find(r[0]);
+                int py = find(r[1]);
+                if ((px == pu && py == pv) || (px == pv && py == pu)) {
+                    ok = false;
                     break;
                 }
             }
-            if (allowed) {
-                union(ru, rv);
-                result[j] = true;
+            if (ok) {
+                parent[pu] = pv; 
+                result[i] = true;
             }
         }
         return result;
-    }
-    public int find(int x) {
-        if (parent[x] != x) parent[x] = find(parent[x]);
-        return parent[x];
-    }
-    public void union(int a, int b) {
-        int ra = find(a), rb = find(b);
-        if (ra == rb) return;
-        if (rank[ra] < rank[rb]) parent[ra] = rb;
-        else if (rank[ra] > rank[rb]) parent[rb] = ra;
-        else { parent[rb] = ra; rank[ra]++; }
     }
 }
